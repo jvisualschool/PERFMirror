@@ -2,6 +2,14 @@
 
 **English** | [한국어](README.ko.md)
 
+## What is the M-VAVE FM-1?
+
+The **M-VAVE FM-1** is a portable digital synthesizer with 27 silicone keys and a built-in speaker. It makes its own sound using frequency modulation (FM). By using one oscillator to vary the frequency of another, it can produce tones ranging from a mellow electric piano to a ringing metallic bell. The factory firmware comes with 128 presets. [M-VAVE FM-1 product page](https://www.cuvave.com/product?id=fm-1)
+
+<img src="web/assets/fm-1-1.webp" width="360" alt="Front of the M-VAVE FM-1 showing its keys, color screen and control knobs">
+
+In this project, the FM-1 runs **PERF-1** and produces the music. A single USB cable carries the instrument’s stereo audio to the Mac for recording and the MIDI data that **PERF-1 Mirror** uses to draw the display.
+
 When you play a piece on the M-VAVE FM-1, the ESP32 beside it follows the screen on the instrument. In the web demo, you can hear **HOUSE 04**, recorded on a real FM-1, while both displays step through 40 pages at three seconds per page.
 
 **[▶ Open the web demo](https://jvibeschool.org/FM1/PERFMirror/)**
