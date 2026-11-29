@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <cstring>
 #include "Names.h"
+#include "Pages.h"
 
 namespace {
 constexpr int width = 240;
@@ -25,10 +26,15 @@ enum Field { View, Genre, Piece, Play, Step, Tempo, Root, Mode, Evolve, Motion,
              Drift, PadSound, BassSound, AcidSound, PluckSound };
 int state[fieldCount];
 int drumKit = 0;
-uint8_t levels[8], notes[8][16];
+uint8_t levels[8], notes[8][16], heldNotes[8][12];
+int16_t parameter[ParameterCount];
+bool haveParameter[ParameterCount];
+bool hasSetList = false;
+uint8_t setListEntries[16];
+bool statusRequested = false;
 uint32_t lastState = 0, lastDraw = 0;
 bool connected = false, ready = false;
-char message[180];
+char message[210];
 size_t used = 0;
 
 template <size_t n>
@@ -151,6 +157,8 @@ void performance() {
   label(137, 154, "MOOD --", muted);
 }
 
+#include "Detail.h"
+
 void render() {
   screen.fillScreen(background);
   if (!connected) {
@@ -159,17 +167,21 @@ void render() {
   } else {
     const bool perform = state[View] == 38;
     headline();
-    if (perform) performance(); else home();
-    deck(perform);
+    if (state[View] == 0 || perform) {
+      if (perform) performance(); else home();
+      deck(perform);
+    } else {
+      detail(state[View]);
+    }
   }
   present();
 }
 
-bool values(const char *p, int *out, int count) {
+bool values(const char *p, int *out, int count, int low = -1, int high = 255) {
   for (int i = 0; i < count; ++i) {
     char *end;
     long v = strtol(p, &end, 10);
-    if (end == p || v < -1 || v > 255) return false;
+    if (end == p || v < low || v > high) return false;
     out[i] = int(v);
     p = end;
   }
@@ -179,23 +191,46 @@ bool values(const char *p, int *out, int count) {
 void receive() {
   if (message[0] == 'S' && message[1] == ' ') {
     int next[fieldCount + 1];
-    if (!values(message + 2, next, fieldCount + 1) || (next[View] != 0 && next[View] != 38)) return;
+    if (!values(message + 2, next, fieldCount + 1) || (next[View] < 0 || next[View] >= PageCount)) return;
     const bool report = !connected || state[View] != next[View];
     memcpy(state, next, sizeof(state));
     drumKit = next[fieldCount];
     connected = true;
     lastState = millis();
-    if (report) Serial.printf("VIEW %s\n", state[View] == 38 ? "PERFORM" : "TEMPO");
+    if (report) Serial.printf("VIEW %02d %s\n", state[View], Pages[state[View]].name);
   } else if (message[0] == 'N' && message[1] == ' ') {
     int event[4];
     if (!values(message + 2, event, 4) || event[0] < 0 || event[0] >= 8 ||
         event[1] < 0 || event[1] > 127 || event[2] < 0 || event[2] > 127 ||
         event[3] < 0 || event[3] >= 16) return;
-    levels[event[0]] = event[2];
-    notes[event[0]][event[3]] = event[1] + 1;
+    const int lane = event[0];
+    const int pitch = event[1] % 12;
+    if (event[2]) {
+      levels[lane] = event[2];
+      notes[lane][event[3]] = event[1] + 1;
+      if (heldNotes[lane][pitch] < 127) heldNotes[lane][pitch]++;
+    } else if (heldNotes[lane][pitch]) {
+      heldNotes[lane][pitch]--;
+    }
+  } else if (message[0] == 'P' && message[1] == ' ') {
+    // 16 parameters per message, except the shorter last block.
+    char *end;
+    const long start = strtol(message + 2, &end, 10);
+    if (start < 0 || start >= ParameterCount || start % 16) return;
+    const int count = min(16, ParameterCount - int(start));
+    int packet[16];
+    if (!values(end, packet, count, -8192, 8191)) return;
+    for (int i = 0; i < count; ++i) {
+      parameter[start + i] = packet[i];
+      haveParameter[start + i] = true;
+    }
+  } else if (message[0] == 'L' && message[1] == ' ') {
+    int entries[16];
+    if (!values(message + 2, entries, 16, 0, 220)) return;
+    for (int i = 0; i < 16; ++i) setListEntries[i] = entries[i];
+    hasSetList = true;
   } else if (!strcmp(message, "?")) {
-    Serial.printf("STATUS %s %s %d %d %d %d\n", connected ? "LIVE" : "WAITING",
-      state[View] == 38 ? "PERFORM" : "TEMPO", state[Genre], state[Piece], state[Tempo], state[Play]);
+    statusRequested = true;
   }
 }
 }  // namespace
@@ -236,11 +271,22 @@ void loop() {
       connected = false;
       memset(notes, 0, sizeof(notes));
       memset(levels, 0, sizeof(levels));
+      memset(heldNotes, 0, sizeof(heldNotes));
+      memset(haveParameter, 0, sizeof(haveParameter));
+      hasSetList = false;
     }
     if (connected || now - lastDraw >= 250) {
       for (uint8_t &level : levels) level = level * 4 / 5;
       render();
       lastDraw = now;
+      if (statusRequested) {
+        statusRequested = false;
+        const uint16_t *pixels = screen.getFramebuffer();
+        uint32_t fingerprint = 2166136261u;
+        for (int i = 0; i < width * width; ++i) fingerprint = (fingerprint ^ pixels[i]) * 16777619u;
+        Serial.printf("STATUS %s %d %d %d %d %d %08lx\n", connected ? "LIVE" : "WAITING",
+          state[View], state[Genre], state[Piece], state[Tempo], state[Play], (unsigned long)fingerprint);
+      }
     }
   }
   delay(2);
