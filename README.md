@@ -1,38 +1,40 @@
 # PERF-1 Mirror
 
-M-VAVE FM-1에서 곡을 연주하면 옆에 놓인 ESP32 화면에도 같은 페이지가 나타납니다. 웹 데모에서는 실제 FM-1으로 녹음한 **HOUSE 04**를 들으며 두 액정의 40개 페이지를 3초씩 둘러볼 수 있습니다.
+**English** | [한국어](README.ko.md)
 
-**[▶ 데모 사이트 열기](https://jvibeschool.org/FM1/PERFMirror/)**
+When you play a piece on the M-VAVE FM-1, the ESP32 beside it follows the screen on the instrument. In the web demo, you can hear **HOUSE 04**, recorded on a real FM-1, while both displays step through 40 pages at three seconds per page.
 
-[![FM-1 사진의 액정과 ESP32 액정에 같은 Perform 화면이 표시된 웹 데모](docs/images/demo-desktop.png)](https://jvibeschool.org/FM1/PERFMirror/?t=114.9)
+**[▶ Open the web demo](https://jvibeschool.org/FM1/PERFMirror/)**
 
-## PERF-1은 무엇인가?
+[![The Perform page on both the FM-1 and ESP32 displays in the web demo](docs/images/demo-desktop.png)](https://jvibeschool.org/FM1/PERFMirror/?t=114.9)
 
-**PERF-1**은 deamonSLINKY가 M-VAVE FM-1용으로 만든 라이브 퍼포먼스 펌웨어입니다. 22개 장르에 10개씩, 총 220개의 피스(piece)가 들어 있습니다. 피스 하나를 골라 재생하면 패드, 베이스, 애시드, 플럭, 드럼 다섯 파트가 함께 연주됩니다. 연주하면서 노브로 음색을 바꾸거나, 드럼 스텝을 편집하거나, 믹서에서 파트별 음량을 조절할 수 있습니다. 이 프로젝트의 기준 버전은 **PERF-1 v1.1.0**입니다. [PERF-1 원본 프로젝트](https://github.com/deamonSLINKY/PERF-1/tree/v1.1.0) / [공식 매뉴얼](https://github.com/deamonSLINKY/PERF-1/blob/v1.1.0/docs/MANUAL.md)
+## What is PERF-1?
 
-## ESP32-S3는 무엇인가?
+**PERF-1** is live performance firmware for the M-VAVE FM-1, created by deamonSLINKY. It includes 220 pieces across 22 genres, with ten pieces per genre. Each piece brings together pad, bass, acid, pluck and drums. As it plays, you can shape a sound with the knobs, edit individual drum steps or balance the parts in the mixer. PERF-1 Mirror uses **PERF-1 v1.1.0**. [Upstream project](https://github.com/deamonSLINKY/PERF-1/tree/v1.1.0) / [Official manual](https://github.com/deamonSLINKY/PERF-1/blob/v1.1.0/docs/MANUAL.md)
 
-**ESP32-S3**는 Espressif가 만든 듀얼 코어 마이크로컨트롤러입니다. 작은 보드에서 프로그램을 실행하고 디스플레이 같은 주변 장치를 제어할 수 있습니다. 여기서 사용한 보드는 **GUITION ESP32-4848S040C_I**입니다. FM-1에서 받은 연주 상태를 해석하고 480×480 LCD에 그리는 역할을 맡습니다. [Espressif ESP32-S3 제품 설명](https://www.espressif.com/en/products/socs/esp32-s3)
+## What is the ESP32-S3?
+
+The **ESP32-S3** is a dual-core microcontroller from Espressif. It runs programs on a small board and can drive peripherals such as displays. This project uses the **GUITION ESP32-4848S040C_I** board to read performance data from the FM-1 and draw the current page on its 480×480 LCD. [Espressif ESP32-S3 product page](https://www.espressif.com/en/products/socs/esp32-s3)
 
 ## PERF-1 Mirror
 
-| 구분 | 실물 미러 | 브라우저 데모 |
+| | Hardware mirror | Browser demo |
 | --- | --- | --- |
-| 연주 | 연결된 FM-1에서 지금 연주하는 곡 | 실물 FM-1의 HOUSE 04 스테레오 녹음 |
-| 화면 | FM-1의 240×240 페이지를 ESP32의 480×480 LCD에 재구성 | FM-1 사진 속 액정과 ESP32 액정을 SVG로 표시 |
-| 조작 | FM-1 노브와 버튼, 또는 등록한 MIDI 컨트롤 | 재생, 일시정지, 페이지 선택, 시간 탐색, 음소거 |
-| 화면 갱신 | ESP32가 약 33ms마다 그리기 | 오디오 시계와 디스플레이 주사율에 맞춰 최대 120fps |
+| Music | The piece currently playing on the connected FM-1 | A stereo recording of HOUSE 04 from the FM-1 |
+| Display | Recreates the FM-1’s 240×240 page on the ESP32’s 480×480 LCD | Draws both displays in SVG, with the FM-1 screen set into a photo of the instrument |
+| Controls | FM-1 knobs and buttons, or mapped MIDI controls | Play, pause, select a page, seek or mute |
+| Refresh | The ESP32 draws roughly every 33 ms | Up to 120 fps, paced by the audio clock and the screen’s refresh rate |
 
-아래는 패드 엔벌로프, 애시드 필터, 믹서, FX, Perform, 시각화 화면입니다.
+These six screens show the pad envelope, acid filter, mixer, FX, Perform and a visualizer.
 
-![PERF-1의 대표 화면 여섯 개](검증%20화면.png)
+![Six PERF-1 screens showing the envelope, filter, mixer, effects, performance and visualizer views](검증%20화면.png)
 
-### 화면 갤러리
+### Screen gallery
 
-아래 120장은 검증용 상태를 **실제 ESP32 보드**에 보내고 표시된 480×480 LCD 버퍼에서 저장한 이미지입니다. 각각을 공식 호스트 시뮬레이터의 240×240 기준 화면과 2배 배율로 대조했습니다. **기본 페이지의 사진을 누르면 웹 데모가 그 페이지의 재생 위치에서 열립니다.** 나머지 항목은 사진을 눌러 원본 크기로 볼 수 있습니다.
+The 120 images below were captured from the 480×480 LCD buffer on a **physical ESP32**. Each image was checked against the corresponding 240×240 reference from the official host simulator, scaled to twice its width and height. **Select a main-page thumbnail to open the web demo at that point in the recording.** Select any other thumbnail to see the full-size capture.
 
 <details>
-<summary>기본 페이지 40장</summary>
+<summary>40 main pages</summary>
 
 <table>
 <tr>
@@ -100,7 +102,7 @@ M-VAVE FM-1에서 곡을 연주하면 옆에 놓인 ESP32 화면에도 같은 �
 </details>
 
 <details>
-<summary>FX 뱅크 4장</summary>
+<summary>4 FX banks</summary>
 
 <table>
 <tr>
@@ -114,7 +116,7 @@ M-VAVE FM-1에서 곡을 연주하면 옆에 놓인 ESP32 화면에도 같은 �
 </details>
 
 <details>
-<summary>FX 편집과 설정 41장</summary>
+<summary>41 FX editors and settings pages</summary>
 
 <table>
 <tr>
@@ -185,7 +187,7 @@ M-VAVE FM-1에서 곡을 연주하면 옆에 놓인 ESP32 화면에도 같은 �
 </details>
 
 <details>
-<summary>시각화 10장</summary>
+<summary>10 visualizers</summary>
 
 <table>
 <tr>
@@ -209,7 +211,7 @@ M-VAVE FM-1에서 곡을 연주하면 옆에 놓인 ESP32 화면에도 같은 �
 </details>
 
 <details>
-<summary>버튼 도움말 14장</summary>
+<summary>14 button help screens</summary>
 
 <table>
 <tr>
@@ -239,7 +241,7 @@ M-VAVE FM-1에서 곡을 연주하면 옆에 놓인 ESP32 화면에도 같은 �
 </details>
 
 <details>
-<summary>조작 패널과 시작 화면 11장</summary>
+<summary>11 control overlays and startup screens</summary>
 
 <table>
 <tr>
@@ -263,28 +265,28 @@ M-VAVE FM-1에서 곡을 연주하면 옆에 놓인 ESP32 화면에도 같은 �
 
 </details>
 
-## 동작 원리와 데이터 전송 방법
+## How it works and how data travels
 
 ```mermaid
 flowchart LR
-    F["FM-1 / PERF-1"] -->|"USB MIDI: 상태, 노트, 클록"| M["Mac / bridge.py"]
-    M -->|"USB 시리얼: 460800 baud"| E["ESP32-S3 / C 렌더러"]
-    E -->|"RGB565, 가로와 세로 2배 확대"| D["480×480 LCD"]
+    F["FM-1 / PERF-1"] -->|"State, notes and clock over USB MIDI"| M["Mac / bridge.py"]
+    M -->|"USB serial at 460800 baud"| E["ESP32-S3 / C renderer"]
+    E -->|"RGB565 pixels at 2× scale"| D["480×480 LCD"]
 ```
 
-1. **FM-1 → Mac.** 브리지가 USB MIDI의 SysEx 메시지로 현재 페이지 번호, 장르, 피스, 재생 상태와 176개 파라미터를 읽습니다. MIDI 노트와 클록도 함께 받습니다.
-2. **Mac → ESP32.** 브리지는 최근 상태를 약 60ms마다 묶어 USB 시리얼로 전달합니다. 패킷에는 CRC-16 검사용 값이 들어 있습니다. ESP32는 공식 PERF-1의 UI, 시각화, 글꼴로 240×240 화면을 그리고, 픽셀 하나를 2×2로 확대합니다.
-3. **어디까지 일치하나요?** 기본 40개 페이지와 주요 노브 값은 본체에서 읽습니다. 파트 미터와 코드는 MIDI 노트로 추정하며, USB에 표시되지 않는 임시 FX 팝업, 도움말, 커서 위치, 시각화 위상은 실물과 다를 수 있습니다.
+1. **FM-1 to Mac.** The bridge reads the current page, genre, piece, playback state and 176 parameters from USB MIDI System Exclusive (SysEx) messages. It also receives MIDI notes and clock ticks.
+2. **Mac to ESP32.** About every 60 ms, the bridge sends the latest state over USB serial in packets with a CRC-16 checksum. The ESP32 uses the original PERF-1 interface, visualizer code and fonts to draw the 240×240 page. Each source pixel fills a 2×2 block on the LCD.
+3. **What the mirror can reproduce.** The FM-1 reports all 40 main page numbers and the main knob values. The mirror estimates part levels and chords from MIDI notes. Temporary FX pop-ups, help screens, cursor positions and the phase of a visualizer animation can differ when the FM-1 does not report them over USB.
 
-웹에서는 **음악의 재생 시각**이 기준입니다. 브라우저가 같은 연주에서 기록한 노트, 클록, 상태를 읽고 ESP32용 C 렌더러의 WebAssembly 빌드를 실행합니다. 바뀐 LCD 색상 영역을 SVG 경로로 만들고, 양쪽 액정이 그 경로를 공유합니다. 예를 들어 1분 51초로 이동하면 음악과 두 액정이 함께 Sequencer로 이동합니다. [Sequencer에서 열기](https://jvibeschool.org/FM1/PERFMirror/?t=111) / [웹 렌더러 빌드 안내](web-src/README.md)
+In the browser, **audio playback time** drives both displays. A WebAssembly build of the ESP32’s C renderer reads the notes, clock ticks and state captured during the same performance. The browser converts the LCD regions that change into SVG paths shared by both screens. Seek to 1:51, for example, and both displays jump to Sequencer at the corresponding point in the music. [Open at Sequencer](https://jvibeschool.org/FM1/PERFMirror/?t=111) / [Build the web renderer](web-src/README.md)
 
-## 설치 방법
+## Installation
 
-**웹 데모는 설치 없이 재생할 수 있습니다.** 다음은 macOS에서 실물 FM-1과 ESP32를 연결하는 절차입니다. 준비물은 PERF-1 v1.1.0이 설치된 FM-1, 위 GUITION 보드, 두 장비를 Mac에 연결할 USB 데이터 케이블, Python 3, Arduino CLI입니다.
+**The web demo runs without installation.** To set up the hardware mirror on macOS, you’ll need an FM-1 running PERF-1 v1.1.0, the GUITION board listed above, a USB data cable for each device, Python 3 and Arduino CLI.
 
-**FM-1 신형 칩 안내.** 실기 검증에는 **UC25HQ80 플래시 칩**을 탑재한 신형 FM-1을 사용했습니다. 칩 종류는 하드웨어 사양입니다. FM-1에 PERF-1을 처음 설치할 때는 원본 프로젝트에서 해당 칩 지원을 확인하세요. 아래 업로드 명령의 대상은 **ESP32 보드**입니다. [PERF-1 공식 설치 안내](https://deamonslinky.github.io/PERF-1/install/)
+**FM-1 hardware revision.** This project was tested on a newer FM-1 with the **UC25HQ80 flash chip**. The chip type is a hardware specification. If you are installing PERF-1 on the instrument for the first time, check upstream support for your chip. The upload command below targets the **ESP32 board**. [Official PERF-1 installer](https://deamonslinky.github.io/PERF-1/install/)
 
-**1. 저장소와 Mac 브리지 준비**
+**1. Set up the repository and Mac bridge**
 
 ```sh
 git clone https://github.com/jvisualschool/PERFMirror.git
@@ -294,9 +296,9 @@ source .build/venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-**2. ESP32에 미러 앱 설치**
+**2. Install the mirror app on the ESP32**
 
-검증한 조합은 ESP32 Arduino core 3.3.3과 GFX Library for Arduino 1.6.5입니다. 다음은 Arduino CLI의 macOS 기본 데이터 디렉터리를 사용하는 예입니다.
+The tested versions are ESP32 Arduino core 3.3.3 and GFX Library for Arduino 1.6.5. These commands assume the default Arduino CLI data directory on macOS.
 
 ```sh
 esp_index=https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -309,7 +311,7 @@ export ARDUINO_DATA="$HOME/Library/Arduino15"
 arduino-cli board list
 ```
 
-목록에서 **ESP32의 시리얼 포트**를 확인하고 아래 첫 줄에 지정합니다. 이미 미러 앱이 설치된 보드는 3단계부터 진행하면 됩니다.
+Find the **ESP32’s serial port** in the board list and set `esp_port` to that address below. If your ESP32 already has the mirror app installed, continue with step 3.
 
 ```sh
 esp_port=/dev/cu.wchusbserial10
@@ -319,9 +321,9 @@ arduino-cli --config-file .build/arduino-cli.yaml upload \
   --input-dir .build/esp .build/source/ScreenMirror
 ```
 
-**3. 두 장비 연결 후 실시간 미러 시작**
+**3. Connect both devices and start mirroring**
 
-FM-1과 ESP32를 각각 Mac에 연결하고 FM-1에서 PERF-1을 실행합니다. 브리지가 연결되면 ESP32의 `WAITING FOR PERF-1`이 연주 화면으로 바뀝니다. FM-1의 SELECT 노브를 한 칸 돌려 두 액정이 함께 다음 페이지로 넘어가는지 확인하세요.
+Connect each device to the Mac and start PERF-1 on the FM-1. Once the bridge connects, the ESP32 replaces `WAITING FOR PERF-1` with the current page. Turn the FM-1’s SELECT knob one click to check that both displays advance together.
 
 ```sh
 python -c 'import mido; print(mido.get_input_names())'
@@ -329,11 +331,11 @@ python bridge.py --midi "HYP-1 FM-1" --port "$esp_port"
 ```
 
 <details>
-<summary>렌더러 검증과 화면 저장</summary>
+<summary>Verify the renderer and save screen captures</summary>
 
-Mac에서 `tools/check.sh`를 실행하면 120개 기준 화면과 비교합니다. 실물 보드를 검사할 때는 브리지 터미널에서 `Ctrl+C`로 시리얼 포트를 비운 뒤 `python bridge.py --test --port "$esp_port"`를 실행합니다. 검사 후 위의 브리지 명령으로 다시 연결합니다.
+On the Mac, run `tools/check.sh` to compare the renderer against 120 reference screens. To test the physical board, press `Ctrl+C` in the bridge terminal to free the serial port, then run `python bridge.py --test --port "$esp_port"`. After the test, run the bridge command above to reconnect.
 
-480×480 PNG 120장을 새로 저장하려면 가상 환경에 Pillow를 설치하고 브리지를 멈춘 상태에서 다음을 실행합니다.
+To save a fresh set of 120 PNGs at 480×480, stop the bridge and run the following commands in the virtual environment.
 
 ```sh
 python -m pip install Pillow
@@ -342,24 +344,24 @@ python tools/export_screens.py screens.zip --port "$esp_port"
 
 </details>
 
-## 데모 모드 실행 방법
+## Running demo mode
 
-**웹에서 보기.** 데모 사이트를 열고 **▶ 재생**을 누르면 됩니다. HOUSE 04가 흐르는 동안 Tempo부터 Visual까지 40개 페이지가 3초씩, 총 2분간 재생됩니다. 페이지 이름을 누르면 원하는 화면을 선택할 수 있고, 아래 재생 막대를 움직이면 두 액정과 음악이 함께 이동합니다. [▶ 데모 시작](https://jvibeschool.org/FM1/PERFMirror/)
+**In the browser.** Open the demo and press **▶ Play**. As HOUSE 04 plays, both displays visit each page for three seconds, from Tempo through Visual, for a total of two minutes. Select the page name to jump to another screen, or drag the playback bar to move the music and both displays together. [▶ Open the demo](https://jvibeschool.org/FM1/PERFMirror/)
 
-[![휴대폰에서 FM-1과 ESP32의 Sequencer 페이지를 동시에 보는 화면](docs/images/demo-mobile.png)](https://jvibeschool.org/FM1/PERFMirror/?t=112.25)
+[![Mobile demo showing the Sequencer page on both the FM-1 and the ESP32](docs/images/demo-mobile.png)](https://jvibeschool.org/FM1/PERFMirror/?t=112.25)
 
-**실물 장비에서 보기.** 처음 한 번, 공식 설치 페이지의 **Your MIDI map**에서 저장소에 포함된 `fm1/PERF-1 Mirror.perfmap` 파일을 불러온 뒤 **Send to my FM-1**을 누릅니다. 기존 사용자 맵이 있으면 먼저 **Read it from my FM-1**과 **Download .perfmap**으로 보관하세요. 전송 후 FM-1이 재시작됩니다. [MIDI 맵 파일](fm1/PERF-1%20Mirror.perfmap) / [공식 MIDI 맵 전송 페이지](https://deamonslinky.github.io/PERF-1/install/#midimap)
+**On the hardware.** For the initial setup, open **Your MIDI map** on the official installer page, load the included `fm1/PERF-1 Mirror.perfmap` file and select **Send to my FM-1**. If you already have a custom map, save a copy first with **Read it from my FM-1** and **Download .perfmap**. The FM-1 restarts after the transfer. [MIDI map file](fm1/PERF-1%20Mirror.perfmap) / [Official MIDI map installer](https://deamonslinky.github.io/PERF-1/install/#midimap)
 
-FM-1에서 원하는 곡을 재생하고 Tempo 페이지를 엽니다. 한 터미널에서는 Mac 브리지를 실행해 두고, 저장소 루트에서 두 번째 터미널을 열어 아래 명령을 실행하세요.
+Start a piece on the FM-1 and open the Tempo page. Leave the Mac bridge running in one terminal. In a second terminal, run the following command from the repository root.
 
 ```sh
 .build/venv/bin/python tools/demo_tour.py --midi "HYP-1 FM-1"
 ```
 
-스크립트는 MIDI 채널 15에서 SELECT(CC 20), HOME(CC 21), SEQ(CC 22)를 조작합니다. 본체가 보내는 페이지 번호를 확인한 뒤 각 화면을 3초간 유지합니다. 마지막 Visual을 보여주고 Tempo로 돌아옵니다. 중간에 멈추려면 두 번째 터미널에서 `Ctrl+C`를 누르세요.
+The script operates SELECT (CC 20), HOME (CC 21) and SEQ (CC 22) on MIDI channel 15. It waits for the FM-1 to confirm each page, holds it for three seconds and returns to Tempo after the final Visual page. To stop early, press `Ctrl+C` in the second terminal.
 
-## 제작자
+## Credits
 
-**Jinho Jung** — PERF-1 Mirror의 ESP32 화면 미러, Mac 브리지, SVG 웹 데모 제작.
+**Jinho Jung** created the ESP32 display mirror, Mac bridge and SVG web demo.
 
-원본 PERF-1 펌웨어 제작자는 **deamonSLINKY**입니다. 원본 코드, 글꼴, 기반 프로젝트의 저작자와 라이선스는 저장소에 함께 수록했습니다. [PERF-1](https://github.com/deamonSLINKY/PERF-1) / [저작권 및 라이선스 안내](vendor/perf-1/LICENSING.md)
+**deamonSLINKY** created the original PERF-1 firmware. Credits and licenses for the upstream code, fonts and underlying projects are included in the repository. [PERF-1](https://github.com/deamonSLINKY/PERF-1) / [Credits and licenses](vendor/perf-1/LICENSING.md)
