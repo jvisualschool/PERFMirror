@@ -39,7 +39,7 @@ static uint8_t pad_held[128];
 static int64_t last_draw = -1;
 static int last_step = -1;
 static uint32_t overlay_until, remote_until, last_activity;
-static uint8_t saved_viz;
+static uint8_t saved_viz, boot_card;
 void mirror_voice_names(const uint8_t *packed, int count);
 
 uint32_t plat_ms(void) { return clock_ms; }
@@ -72,7 +72,10 @@ void mirror_begin(uint16_t *frame)
     loaded = last_step = -1;
     last_draw = -1;
     overlay_until = remote_until = last_activity = clock_ms = 0;
-    saved_viz = fx_bank = en_sec = en_bars = 0;
+    saved_viz = boot_card = fx_bank = en_sec = en_bars = en_deg = en_cm_note = en_cm_count = 0;
+    trip_z = trip_tw = 0;
+    trip_dir = 1.0f;
+    trip_sn = 0;
     en_pad_level = en_bass_level = en_acid_level = en_cm_level = 0;
     en_acid_glow = 0;
     memset((void *)en_drum_glow, 0, sizeof en_drum_glow);
@@ -215,6 +218,9 @@ void mirror_stock(uint8_t view, uint8_t genre, uint8_t piece, uint8_t playing,
     int change = reload_bank || loaded != genre * NPIECES + piece;
     if (change) load_piece(genre, piece);
     clock_ms = stats[1];
+    if (clock_ms < ui_splash_ms && !playing && view == V_TEMPO)
+        boot_card = clock_ms < ui_splash_ms * 17 / 32 ? 1 : 2;
+    else if (boot_card) { boot_card = 0; invalidate(); }
     memcpy(metrics, stats, sizeof metrics);
     static const uint32_t saver_ms[] = {0, 60000, 180000, 600000};
     if (change || playing != en_playing) last_activity = clock_ms;
@@ -223,6 +229,7 @@ void mirror_stock(uint8_t view, uint8_t genre, uint8_t piece, uint8_t playing,
                       clock_ms - last_activity >= saver_ms[ui.saver];
         ui.viz = ui.saver_on ? VZ_AUTO : saved_viz;
         ui.fx_menu = ui.fx_page = 0;
+        ui.keys = 0;
         overlay_until = 0;
         last_activity = clock_ms;
     }
@@ -274,6 +281,18 @@ void mirror_note_at(uint8_t channel, uint8_t pitch, uint8_t velocity, uint8_t st
 {
     int part = mirror_midi_part(ui.midi_map, channel, pitch);
     float level = velocity / 127.0f;
+    // In JAM, the firmware hands the chosen voice to the keyboard.
+    static const int part_for_jam[] = {1,0,3,2};
+    if (ui.view == V_JAM && part == part_for_jam[ui.jam_voice & 3]) {
+        for (int k = 0; k < NKEYS; ++k) {
+            uint8_t notes[4];
+            jam_notes(k, notes);
+            if (notes[0] == pitch) {
+                if (velocity) ui.keys |= 1u << k; else ui.keys &= ~(1u << k);
+                break;
+            }
+        }
+    }
     if (part >= 4 && velocity) {
         en_drum_glow[part-4] = level;
         en_played[part-4] |= 1u << step;
@@ -313,6 +332,7 @@ void mirror_note_at(uint8_t channel, uint8_t pitch, uint8_t velocity, uint8_t st
         if (part == 1) {
             en_cm_level = level;
             en_cm_note = pitch;
+            ++en_cm_count;
             en_cm_rung[s] = degree;
             en_cm_lvl[s] = velocity > 96 ? 3 : 2;
         } else if (part == 2) {
@@ -362,9 +382,23 @@ void mirror_cc(uint8_t ch, uint8_t control, uint8_t value)
 // Reproduce fixed upstream states on demand for the hardware comparison.
 void mirror_fixture(uint8_t context, uint8_t index, uint32_t ms)
 {
-    ui.fx_menu = ui.fx_page = fx_bank = 0;
+    ui.fx_menu = ui.fx_page = fx_bank = ui.help = ui.shift_hint = 0;
+    ui.btn = ui.btn_used = ui.saver_on = rm.on = boot_card = 0;
+    ui.touched = -1;
+    glob.sl_rsv[0] = 0;
     if (context >= 1 && context <= 4) mirror_fx_context(context-1, index, ms);
     else if (context == 5 && index < VZ_N) ui.viz = index;
+    else if (context == 6 && index < NB) ui.help = index+1;
+    else if (context == 7) { ui.shift_hint = 1; ui.btn = 1u << B_SEL; }
+    else if (context == 8) ui.btn = ui.btn_used = 1u << B_GLO;
+    else if (context == 9 && index < 4) {
+        glob.sl_rsv[0] = 1;
+        ui.touched = index;
+        ui.touch_until = ms+1200;
+    } else if (context == 10) {
+        rm.on = 1; rm.link = index != 0; rm.drawn = 0; remote_until = ms+1800;
+    } else if (context == 11 && index < 2) boot_card = index+1;
+    else if (context == 12) { ui.saver_on = 1; ui.viz = VZ_AUTO; }
     invalidate();
 }
 int mirror_page(void) { return ui.view; }
@@ -379,6 +413,17 @@ void mirror_draw(uint32_t ms)
         for (int i = 0; i < EN_NDRUM; ++i) en_drum_glow[i] *= fade;
     }
     last_draw = ms;
+    if (boot_card) {
+        if (boot_card == 1) draw_splash();
+        else {
+            draw_hyp();
+            uint32_t split = ui_splash_ms*17/32;
+            unsigned steps = ms >= split && ms < ui_splash_ms ? (ms-split)*17/(ui_splash_ms-split+1) : 0;
+            for (unsigned i = 0; i < steps; ++i)
+                lcd_fill(8+i*14, SPLASH_STEP_Y, 11, 11, i%4 ? K_PAD : K_ACC);
+        }
+        return;
+    }
     if (rm.on && (int32_t)(remote_until-ms) > 0) {
         if (!rm.drawn) rm_draw();
         return;

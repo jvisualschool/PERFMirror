@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "PerfDisplay.h"
-int main(int argc, char **argv)
+static int check(int argc, char **argv)
 {
     if (argc != 2) return 2;
     FILE *f = fopen(argv[1],"rb");
@@ -10,7 +10,7 @@ int main(int argc, char **argv)
     static uint16_t pixels[240*240];
     mirror_begin(pixels);
     int failed = 0;
-    for (unsigned i = 0; i < 95; ++i) {
+    for (unsigned i = 0; i < 120; ++i) {
         uint8_t status[5], context[2];
         uint32_t words[40], want;
         int16_t params[176];
@@ -34,6 +34,13 @@ int main(int argc, char **argv)
             fclose(out);
         }
     }
-    if (!failed) puts("95 original framebuffers match.");
+    fclose(f);
     return failed != 0;
+}
+
+int main(int argc, char **argv)
+{
+    if (check(argc, argv) || check(argc, argv)) return 1;
+    puts("120 reference frames match, including a second session after disconnect.");
+    return 0;
 }

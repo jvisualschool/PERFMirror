@@ -82,7 +82,7 @@ class Records:
 def smoke_test(port):
     # Generated with the unmodified upstream host renderer. Each fixture is a complete state.
     with open(ROOT / "tests/reference.bin", "rb") as f:
-        for i in range(95):
+        for i in range(120):
             case = f.read(STATE.size+2)
             checksum, = struct.unpack("<I", f.read(4))
             view = case[0]

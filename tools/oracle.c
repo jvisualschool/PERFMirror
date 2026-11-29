@@ -42,16 +42,27 @@ int main(int argc, char **argv)
     for (int i = 0; i < EN_NPAD; ++i) en_chord[i] = 60 + pc[i % count];
     en_pat_now = en_pat_next = proj.par[P_PATTERN];
     for (int i = 0; i < EN_NLANE; ++i) en_lane_src[i] = en_pat_now;
-    for (int test = 0; test < NVIEWS + 4 + NFXP + VZ_N; ++test) {
+    for (int test = 0; test < NVIEWS + 4 + NFXP + VZ_N + NB + 11; ++test) {
         unsigned page = test < NVIEWS ? test : test >= NVIEWS+4+NFXP ? V_VIZ : V_TEMPO;
         uint8_t context[2] = {0,0};
         if (test >= NVIEWS && test < NVIEWS+4) context[0] = 1 + test-NVIEWS;
         else if (test >= NVIEWS+4 && test < NVIEWS+4+NFXP) {
             context[0] = 1;
             context[1] = 1 + test-NVIEWS-4;
-        } else if (test >= NVIEWS+4+NFXP) {
+        } else if (test >= NVIEWS+4+NFXP && test < NVIEWS+4+NFXP+VZ_N) {
             context[0] = 5;
             context[1] = test-NVIEWS-4-NFXP;
+        }
+        int special = test-(NVIEWS+4+NFXP+VZ_N);
+        if (special >= 0) {
+            page = V_TEMPO;
+            if (special < NB) { context[0] = 6; context[1] = special; }
+            else if (special == NB) context[0] = 7;
+            else if (special == NB+1) context[0] = 8;
+            else if (special < NB+6) { context[0] = 9; context[1] = special-NB-2; }
+            else if (special < NB+8) { context[0] = 10; context[1] = special-NB-6; }
+            else if (special < NB+10) { context[0] = 11; context[1] = special-NB-8; }
+            else { context[0] = 12; page = V_VIZ; }
         }
         uint32_t words[40] = {0};
         now_ms = (160u + 16u * test)*33u;
@@ -61,11 +72,27 @@ int main(int argc, char **argv)
         fx_bank = ui.fx_menu ? context[0]-1 : 0;
         ui.fx_page = ui.fx_menu ? context[1] : 0;
         if (context[0] == 5) ui.viz = context[1];
+        ui.help = context[0] == 6 ? context[1]+1 : 0;
+        ui.shift_hint = context[0] == 7;
+        ui.btn = ui.shift_hint ? 1u << B_SEL : context[0] == 8 ? 1u << B_GLO : 0;
+        ui.btn_used = context[0] == 8 ? ui.btn : 0;
+        glob.sl_rsv[0] = context[0] == 9;
+        ui.touched = glob.sl_rsv[0] ? context[1] : -1;
+        if (glob.sl_rsv[0]) ui.touch_until = now_ms+1200;
+        ui.saver_on = context[0] == 12;
+        if (ui.saver_on) ui.viz = VZ_AUTO;
         memset(ui.sig, 0, sizeof ui.sig);
         cv_rows_reset();
-        draw_header();
-        draw_main();
-        draw_knobs();
+        if (context[0] == 10) {
+            rm.link = context[1];
+            rm_draw();
+        } else if (context[0] == 11) {
+            if (context[1]) draw_hyp(); else draw_splash();
+        } else {
+            if (!ui.saver_on) draw_header();
+            draw_main();
+            if (!ui.saver_on) draw_knobs();
+        }
         words[1] = now_ms;
         words[11] = page << 1;
         words[34] = host_batt;
