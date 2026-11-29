@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#11141c">
+  <title>PERF-1 Mirror</title>
+  <link rel="icon" href="assets/tempo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="player.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>PERF-1 <span>Mirror</span></h1>
+      <span class="track" aria-label="녹음한 곡 HOUSE 04"><i aria-hidden="true">♫</i> HOUSE 04</span>
+    </header>
+    <section class="stage" aria-label="FM-1과 ESP32 동시 재생">
+      <figure class="unit instrument">
+        <div class="mount"><div class="photo">
+          <img src="assets/fm-1-1.webp" width="1000" height="1000" alt="M-VAVE FM-1 정면">
+          <canvas width="240" height="240" id="lcd" aria-label="FM-1 액정"></canvas>
+        </div></div>
+        <figcaption><strong>M-VAVE FM-1</strong><span>240 × 240</span></figcaption>
+      </figure>
+      <figure class="unit mirror">
+        <div class="mount"><div class="display">
+          <div class="screen"><video id="media" playsinline preload="metadata" width="480" height="480" poster="assets/tempo.png" aria-label="음악과 동기화된 ESP32 액정">
+            <source src="assets/house-04.mp4" type="video/mp4">
+          </video>
+          <canvas id="panel" width="480" height="480" aria-hidden="true"></canvas></div>
+        </div></div>
+        <figcaption><strong>ESP32</strong><span>480 × 480</span></figcaption>
+      </figure>
+    </section>
+    <section class="transport" aria-label="데모 재생">
+      <div class="controls">
+        <button id="play" class="play" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4v16l13-8z"/></svg></button>
+        <div class="page"><small id="counter">01 / 40</small><label><select id="pages" aria-label="화면 선택"></select></label></div>
+        <div class="skip">
+          <button id="prev" aria-label="이전 화면" title="이전 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2v14H5zm14 0v14L9 12z"/></svg></button>
+          <button id="next" aria-label="다음 화면" title="다음 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h2v14h-2zM5 5l10 7-10 7z"/></svg></button>
+        </div>
+        <button id="mute" aria-label="음소거" aria-pressed="false" title="음소거"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="sound" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="silent" d="m16 9 5 6m0-6-5 6"/></svg></button>
+      </div>
+      <div class="timeline"><output id="elapsed">0:00</output><input id="seek" type="range" min="0" max="120" step="0.01" value="0" aria-label="재생 위치"><span>2:00</span></div>
+      <p id="error" role="alert" hidden></p>
+    </section>
+  </main>
+</body>
+</html>
