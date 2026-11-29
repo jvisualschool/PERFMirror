@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#11141c">
   <title>PERF-1 Mirror</title>
-  <link rel="icon" href="assets/tempo.png" type="image/png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%2311141c%27/%3E%3Cpath fill=%27%23bccfff%27 d=%27M3 5h11v11H3zM16 11h5v10H11v-3h5z%27/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="player.js"></script>
 </head>
@@ -20,23 +20,24 @@
       <figure class="unit instrument">
         <div class="mount"><div class="photo">
           <img src="assets/fm-1-1.webp" width="1000" height="1000" alt="M-VAVE FM-1 정면">
-          <canvas width="240" height="240" id="lcd" aria-label="FM-1 액정"></canvas>
+          <svg id="lcd" viewBox="0 0 240 240" width="240" height="240" shape-rendering="crispEdges" role="img" aria-label="FM-1 액정">
+            <defs><g id="lcd-art"><rect width="240" height="240" fill="#000"/><g id="lcd-paths"></g></g></defs>
+            <use href="#lcd-art"/>
+          </svg>
         </div></div>
         <figcaption><strong>M-VAVE FM-1</strong><span>240 × 240</span></figcaption>
       </figure>
       <figure class="unit mirror">
         <div class="mount"><div class="display">
-          <div class="screen"><video id="media" playsinline preload="metadata" width="480" height="480" poster="assets/tempo.png" aria-label="음악과 동기화된 ESP32 액정">
-            <source src="assets/house-04.mp4" type="video/mp4">
-          </video>
-          <canvas id="panel" width="480" height="480" aria-hidden="true"></canvas></div>
+          <svg id="panel" viewBox="0 0 240 240" width="480" height="480" shape-rendering="crispEdges" role="img" aria-label="ESP32 액정"><use href="#lcd-art"/></svg>
         </div></div>
         <figcaption><strong>ESP32</strong><span>480 × 480</span></figcaption>
       </figure>
     </section>
     <section class="transport" aria-label="데모 재생">
+      <audio id="media" preload="auto" src="assets/house-04.mp3"></audio>
       <div class="controls">
-        <button id="play" class="play" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4v16l13-8z"/></svg></button>
+        <button disabled id="play" class="play" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4v16l13-8z"/></svg></button>
         <div class="page"><small id="counter">01 / 40</small><label><select id="pages" aria-label="화면 선택"></select></label></div>
         <div class="skip">
           <button id="prev" aria-label="이전 화면" title="이전 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2v14H5zm14 0v14L9 12z"/></svg></button>
@@ -47,6 +48,7 @@
       <div class="timeline"><output id="elapsed">0:00</output><input id="seek" type="range" min="0" max="120" step="0.01" value="0" aria-label="재생 위치"><span>2:00</span></div>
       <p id="error" role="alert" hidden></p>
     </section>
+    <footer><a href="assets/renderer-source.zip" download>렌더러 소스</a></footer>
   </main>
 </body>
 </html>

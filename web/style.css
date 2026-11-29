@@ -20,13 +20,12 @@ h1 span { color: #a2b9ec; font-weight: 440 }
 .mount { align-self: center; display: grid; justify-items: center; align-items: center; min-width: 0 }
 .photo { position: relative; width: 100%; aspect-ratio: 852/514; overflow: hidden; filter: drop-shadow(0 8px 6px #080b104f) }
 .photo img { position: absolute; width: 117.37089%; height: auto; max-width: none; left: -8.4507%; top: -47.4708%; display: block }
-#lcd { position: absolute; left: 29.57746%; top: 13.42412%; width: 17.01878%; height: 28.21012%; background: #070a0e url('assets/tempo.png') center/100% 100%; image-rendering: pixelated }
+#lcd { position: absolute; left: 29.57746%; top: 13.42412%; width: 17.01878%; height: 28.21012%; background: #000 }
 .display { width: min(100%, 360px); padding: 4.4%; border-radius: 5.2%; background: linear-gradient(150deg,#33383c 0%,#191b1e 30%,#0b0c0e 80%); border: 1px solid #4f5359; box-shadow: inset 0 0 0 2px #171a1e, 0 9px 12px #090d145c }
 
-.display { position: relative }
-#panel { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none }
-.screen { position: relative; width: 100% }
-video { width: 100%; height: auto; display: block; aspect-ratio: 1; background: #08090a; image-rendering: pixelated }
+#panel { width: 100%; height: auto; display: block; aspect-ratio: 1; background: #000 }
+footer { margin-top: .7rem; text-align: right }
+footer a { color: #a5b2c7; font-size: .78rem; text-underline-offset: .2em }
 figcaption { justify-content: space-between; gap: .5rem; border-top: 1px solid #566071; padding-top: .85rem }
 figcaption strong { font-weight: 620; letter-spacing: .01em }
 figcaption span { color: #c0c9d9; font-size: .83rem }
