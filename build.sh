@@ -12,6 +12,8 @@ print(json.dumps({"directories": {"data": str(Path(sys.argv[1]).resolve()),
                                   "user": str(Path(sys.argv[2]).resolve()),
                                   "downloads": str(Path(".build/downloads").resolve())}}))
 PY
+python3 tools/stage.py
 arduino-cli --config-file .build/arduino-cli.yaml compile \
   --fqbn 'esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=huge_app,PSRAM=opi,USBMode=hwcdc,CDCOnBoot=default' \
-  --build-path .build/esp ScreenMirror
+  --build-property "compiler.c.extra_flags=-ffp-contract=off" \
+  --build-path .build/esp .build/source/ScreenMirror

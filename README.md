@@ -1,22 +1,37 @@
-# PERF-1 화면 미러 실험
+# PERF-1 화면 미러
 
-FM-1과 GUITION ESP32-4848S040C_I를 각각 Mac에 USB로 연결합니다. Mac은 PERF-1 v1.1.0의 화면 번호, 파라미터, 연주 노트와 시계 신호를 ESP32에 전달합니다. ESP32가 40개 기본 페이지를 480×480 화면에 직접 그립니다.
+FM-1과 GUITION ESP32-4848S040C_I를 각각 Mac에 USB로 연결합니다. Mac이 공식 PERF-1 v1.1.0의 읽기 전용 MIDI 상태를 전달하고 ESP32가 원본 240×240 화면을 가로, 세로 두 배로 확대합니다.
 
-- HOME과 PERFORM은 본체의 구성을 따라갑니다. 나머지 페이지는 본체의 페이지 이름과 노브 이름을 사용하고, 읽을 수 있는 상태를 페이지별 그래프로 표시합니다.
-- 악기와 시퀀서 화면의 음표는 최근 실제 MIDI 연주를 나타냅니다. 퍼포먼스 막대에는 MIDI 노트 세기를 사용합니다.
-- 세트 리스트는 본체가 플래시에 저장한 항목을 읽습니다.
-- 현재 PERF-1은 FX 메뉴와 설정의 위치, 현재 코드 문자열, 일부 노브와 비주얼라이저 세부 상태를 USB로 보내지 않습니다. 확인할 수 없는 값은 `--`로 표시합니다.
+ESP32에서 공식 `ui.c`, `viz.c`, `gfx.c`와 해당 버전의 글꼴 비트맵을 실행합니다. 패널 드라이버가 원본의 RGB565 바이트 순서를 변환합니다. 화면 전송에 사용하는 데이터는 페이지 번호, 파라미터, 곡과 설정 레코드, MIDI 이벤트입니다.
+
+## 화면이 따라가는 범위
+
+- 40개 기본 페이지의 전환, 곡, 장르, 테마, 노브의 일반 파라미터는 본체에서 읽습니다. 저장한 패턴, 스텝, 세트 리스트와 DX7 음색 이름도 본체에서 읽습니다.
+- 재생 구간과 스텝의 단서는 PERF-1의 두 번째 진단 메시지에서 얻습니다. 스텝은 MIDI 클록으로 진행시키고, 클록이 없으면 최근 진단 시점과 템포로 보간합니다. 코드와 파트별 미터는 실제 MIDI 노트와 세기로 추정합니다. MIDI 출력을 끈 경우 받을 수 있는 연주 정보가 줄어듭니다.
+- FX 노브의 CC가 나오거나 한 이펙트에 속하는 설정이 저장되면 해당 FX 화면을 잠시 표시합니다. 노브 확대는 해당 파라미터의 변경과 본체의 확대 설정을 사용합니다. 화면 보호기는 본체가 시각화 페이지로 바뀐 시점과 저장된 대기 시간을 함께 사용합니다.
+- USB에 흔적을 남기지 않는 FX 메뉴 열기, 도움말 버튼 누르고 있기, 커서 이동은 정확히 식별할 수 없습니다. 랜덤 시드, 트랙 코드, 시각화 애니메이션의 위상과 정확한 오디오 레벨도 본체와 다를 수 있습니다. 트랙 코드를 기록할 때는 본체의 CODE 화면을 사용하세요.
+
+## 실행
 
 ```sh
-python3 -m pip install mido python-rtmidi pyserial
+python3 -m pip install -r requirements.txt
 python3 bridge.py
+```
+
+기본값은 MIDI 장치 `HYP-1 FM-1`, ESP32 포트 `/dev/cu.wchusbserial10`입니다. 다른 포트는 `--port`와 `--midi`로 지정합니다.
+
+## 빌드와 검증
+
+Arduino CLI, ESP32 Arduino core 3.3.3, Arduino_GFX 1.6.5를 사용합니다.
+
+```sh
+ARDUINO_DATA=/path/to/arduino/data ./build.sh
+tools/check.sh
 python3 bridge.py --test
 ```
 
-`--test`는 FM-1 연결 없이 ESP32에서 40개 화면을 순회하고, 각 화면의 렌더링 결과가 서로 다른지 확인합니다. 빌드에는 Arduino CLI, ESP32 Arduino core 3.3.3, Arduino_GFX 1.6.5가 필요합니다.
+`tools/check.sh`는 Mac에서 40개 기본 페이지, FX 뱅크 4개, FX 편집 화면 41개, 시각화 선택값 10개를 공식 호스트 시뮬레이터의 기준 프레임과 비교합니다. `--test`는 같은 상태를 USB로 ESP32에 보내 실제 보드에서 그린 각 프레임의 RGB565 해시를 비교합니다. 테스트가 끝나면 `python3 bridge.py`로 실시간 연결을 시작합니다.
 
-```sh
-ARDUINO_DATA=/path/to/.arduino/data ./build.sh
-```
+기준값을 다시 만들려면 PERF-1 v1.1.0 소스에서 `host/build_host.sh`로 공식 글꼴을 생성하고 여기서 `tools/check.sh /path/to/PERF-1-1.1.0`을 실행합니다. 고정된 상태의 렌더링 일치와 실제 연주 중의 상태 추정 정확도는 별도로 확인합니다.
 
-화면 구성과 음색 이름은 [PERF-1 v1.1.0](https://github.com/deamonSLINKY/PERF-1/tree/v1.1.0)을 참고했습니다.
+[공식 PERF-1 v1.1.0 소스](https://github.com/deamonSLINKY/PERF-1/tree/v1.1.0)
