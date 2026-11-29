@@ -79,7 +79,7 @@ class Records:
             self.current = None
 
 
-def smoke_test(port):
+def smoke_test(port, on_frame=None):
     # Generated with the unmodified upstream host renderer. Each fixture is a complete state.
     with open(ROOT / "tests/reference.bin", "rb") as f:
         for i in range(120):
@@ -94,7 +94,10 @@ def smoke_test(port):
                     expected = f"FRAME {view} {checksum:08x}".encode()
                     if line != expected:
                         raise RuntimeError(f"page {i}: got {line!r}, expected {expected!r}")
-                    print(line.decode(), flush=True)
+                    if on_frame:
+                        on_frame(i, case, checksum)
+                    else:
+                        print(line.decode(), flush=True)
                     break
             else:
                 raise RuntimeError(f"No ESP32 reply for page {i}")

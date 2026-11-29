@@ -40,6 +40,31 @@ void waiting() {
   display.flush();
 }
 
+// Explicit USB screenshot request. Read the displayed 480px panel buffer.
+void sendScreenshot() {
+  constexpr unsigned side = 480;
+  const uint16_t *source = display.getFramebuffer();
+  uint16_t row[2 + 2*side];
+  Serial.println("IMAGE 480 480 RGB565LE");
+  for (unsigned y = 0; y < side; ) {
+    const uint16_t *line = source + y*side;
+    unsigned repeats = 1;
+    while (y+repeats < side && memcmp(line, line+repeats*side, side*2) == 0) ++repeats;
+    unsigned words = 2;
+    for (unsigned x = 0; x < side; ) {
+      unsigned end = x+1;
+      while (end < side && line[end] == line[x]) ++end;
+      row[words++] = end-x;
+      row[words++] = line[x];
+      x = end;
+    }
+    row[0] = repeats;
+    row[1] = (words-2)/2;
+    Serial.write((const uint8_t *)row, words*sizeof(uint16_t));
+    y += repeats;
+  }
+}
+
 void dispatch() {
   if (length < 3 || halfByte != -1) return;
   size_t n = length - 2;
@@ -50,6 +75,9 @@ void dispatch() {
   }
   if (packet[n] != (crc & 255) || packet[n+1] != (crc >> 8)) return;
   switch (packet[0]) {
+    case 'I':
+      if (n == 1 && !live) sendScreenshot();
+      break;
     case 'R':
       if (n == 1) { live = false; mirror_begin(frame); waiting(); Serial.println("READY PERF1 2"); }
       break;

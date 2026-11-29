@@ -35,3 +35,7 @@ python3 bridge.py --test
 기준값을 다시 만들려면 PERF-1 v1.1.0 소스에서 `host/build_host.sh`로 공식 글꼴을 생성하고 여기서 `tools/check.sh /path/to/PERF-1-1.1.0`을 실행합니다. 고정된 상태의 렌더링 일치와 실제 연주 중의 상태 추정 정확도는 별도로 확인합니다.
 
 [공식 PERF-1 v1.1.0 소스](https://github.com/deamonSLINKY/PERF-1/tree/v1.1.0)
+
+## 480×480 화면 저장
+
+브리지를 종료한 뒤 `python3 tools/export_screens.py screens.zip`을 실행합니다. 추가로 Pillow가 필요합니다. ESP32 LCD에 표시된 120개 검증 상태를 읽어 각 2×2 픽셀과 원본 체크섬을 확인하고 이름별 PNG로 저장합니다. 저장 후 `python3 bridge.py`로 연주 화면에 다시 연결합니다.
