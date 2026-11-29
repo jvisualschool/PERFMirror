@@ -77,19 +77,20 @@ export class LcdEngine {
   loadCheckpoints(buffer) {
     const data = new Uint8Array(buffer);
     const view = new DataView(buffer);
-    if (view.getUint32(0, true) !== this.memory.length) throw Error("Renderer checkpoint mismatch");
+    if (String.fromCharCode(...data.subarray(0, 4)) !== "LCP1" ||
+        view.getUint32(4, true) !== this.memory.length) throw Error("Renderer checkpoint mismatch");
+    const blocks = view.getUint32(8, true);
     const pages = [];
-    let p = 4;
+    let p = 12 + blocks * 128;
     for (let page = 0; page < 40; page++) {
       const runs = [];
       const n = view.getUint32(p, true);
       p += 4;
-      for (let i = 0; i < n; i++) {
-        const offset = view.getUint32(p, true), size = view.getUint32(p + 4, true);
-        p += 8;
-        if (offset + size > this.memory.length) throw Error("Invalid checkpoint");
-        runs.push([offset, data.subarray(p, p + size)]);
-        p += size;
+      for (let i = 0; i < n; i++, p += 4) {
+        const offset = view.getUint16(p, true) * 128, block = view.getUint16(p + 2, true);
+        if (offset + 128 > this.memory.length || block >= blocks) throw Error("Invalid checkpoint");
+        const index = 12 + block * 128;
+        runs.push([offset, data.subarray(index, index + 128)]);
       }
       pages.push(runs);
     }

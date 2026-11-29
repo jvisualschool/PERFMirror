@@ -70,16 +70,10 @@ async function init() {
   ]);
   engine = new LcdEngine(wasm, new Performance(buffer));
   display = new VectorLcd(byId("lcd-paths"), engine.pixels);
-  if ("DecompressionStream" in window) {
-    try {
-      const response = await asset("pages.gz");
-      let bytes = await response.arrayBuffer();
-      if (new Uint8Array(bytes)[0] === 0x1f && new Uint8Array(bytes)[1] === 0x8b) {
-        bytes = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-      }
-      engine.loadCheckpoints(bytes);
-    } catch { /* The same renderer can replay from the start for seeking. */ }
-  }
+  try {
+    const response = await asset("pages.perf");
+    engine.loadCheckpoints(await response.arrayBuffer());
+  } catch { /* The same renderer can replay from the start for seeking. */ }
   paint();
   play.disabled = false;
   const search = new URLSearchParams(location.search);
